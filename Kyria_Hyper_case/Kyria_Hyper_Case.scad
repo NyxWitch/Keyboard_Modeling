@@ -12,7 +12,7 @@ top_bottom_max_offset=tan(5)/2*base_length;
 round_chamfer_radius = 6;
 wrist_wrest_height = 81;
 wrist_wrest_max_width = 124;
-magnet_radius = 3.1;
+magnet_radius = 3.2;
 magnet_depth = 2.2;
 
 module create_shell(shell_height, rounding_radius) {
@@ -65,10 +65,9 @@ module create_shell(shell_height, rounding_radius) {
             cube([120,45,shell_height]);
         }
     }
-
 }
 
-module half_case(right_side) {
+module half_case() {
     difference() {
         union() {
             //bottom case
@@ -91,34 +90,31 @@ module half_case(right_side) {
         scale([1.005,1.005,1])
         linear_extrude(height=base_height+20,convexity=10,slices=20)
         {
-            import("/home/nyx/Projects/Keyboards/3D Models/path5.svg");
+            import("path5.svg");
         }
         
-        //cable ports   
+        //cutout for cables & trackpad
         rotate([angle,0,0])
-        translate([-base_width/2+20,40,base_height/2-depth_of_keyboard_well/2+2.5])
-        rotate([0,90,0])
-        scale([1,cable_hole_width/depth_of_keyboard_well,1])
-        cylinder(h=20,r=depth_of_keyboard_well/2);
-        
-        rotate([angle,0,0])
-        translate([-base_width/2+28,55,base_height/2-depth_of_keyboard_well+4])
-        cube([16,24,10]);
-        
-        if(right_side) {
-            //trackpad cutout
-            rotate([angle,0,0])
-            translate([-88+8+19,48,15-6-magnet_depth])
-            cylinder(h=20, r=26);
-            rotate([angle,0,0])
-            translate([-base_width/2+28,55,base_height/2-depth_of_keyboard_well+4])
-            cube([16,24,20]);
-        }
+        translate([-base_width/2+17,25,base_height/2-depth_of_keyboard_well+5.05])
+        cube([30,54,20]);
         
          //bottom hole
         rotate([angle,0,0])
-        translate([0,40,-base_height/2+5])
-        cyl(l=base_height+1, r=15, rounding=-8); 
+        translate([4,27,-base_height/2+4])
+        cyl(l=base_height, r=25, rounding=-10); 
+        
+        //relief for silicone feet
+        translate([-65,-95,-base_height/2-1])
+        cylinder(h=2,r=10.5);
+
+        translate([65,-95,-base_height/2-1])
+        cylinder(h=2,r=10.5);
+
+        translate([65,50,-base_height/2-1])
+        cylinder(h=2,r=10.5);
+
+        translate([-45,50,-base_height/2-1])
+        cylinder(h=2,r=10.5);
      
         //wrist rest
         rotate([angle,0,0])
@@ -127,9 +123,10 @@ module half_case(right_side) {
         rotate([0,0,90])
         linear_extrude(height=base_height+20,convexity=10,slices=20)
         {
-            import("/home/nyx/Projects/Keyboards/3D Models/Wrist_rest-noHoles.svg");
+            import("Wrist_rest-noHoles.svg");
         } 
         
+        //dygma wrist rest magnet holes
         rotate([angle,0,0])
         translate([56,-86, 15-6-magnet_depth])
         cylinder(h=20, r=magnet_radius);
@@ -141,31 +138,19 @@ module half_case(right_side) {
         rotate([angle,0,0])
         translate([26,-45,15-6-magnet_depth])
         cylinder(h=20, r=magnet_radius);
-
-        //import("/home/nyx/Projects/Keyboards/3D Models/IMG_20260605_162052505_1780669364_solid_10mm.stl");
+        
+        // pop out hole for wrist rest
+        //bottom hole
+        rotate([angle,0,0])
+        translate([10,-70,-base_height/2+12])
+        cyl(l=base_height+1, r=15, rounding=-8); 
     }
 }
 
-half_case(true);
+half_case();
 translate([-200,0,0])
 mirror([1,0,0])
 {
-     half_case(false);
+     half_case();
 }
-
-/*
-//top of case reference plane
-    color([0,0,1])
-    rotate([angle,0,0])        
-    translate([0,0,base_height/2])
-    cube([base_width+5,base_length+5,0.5],true);
-*/
-/*
-//for comparison
-translate([-200,0,0])
-import("/home/nyx/Projects/Keyboards/3D Models/Elora+Hyper+Case/Right Bottom.3mf");
-translate([-200,0,8])
-import("/home/nyx/Projects/Keyboards/3D Models/Elora+Hyper+Case/Right Top.3mf");
-
-//*/
 
